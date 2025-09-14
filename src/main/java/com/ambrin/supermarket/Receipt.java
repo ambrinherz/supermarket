@@ -34,4 +34,8 @@ public class Receipt {
         return amountPaid.subtract(getAmountDue());
 
     }
+
+    public long getItemCount(String itemName) {
+       return bill.getItemCount(itemName);
+    }
 }

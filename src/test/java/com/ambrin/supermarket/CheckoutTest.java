@@ -5,8 +5,7 @@ import org.junit.Test;
 
 import java.math.BigDecimal;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class CheckoutTest {
 
@@ -15,8 +14,8 @@ public class CheckoutTest {
 
     @Before
     public void setup() {
-        pizzaPrice = new BigDecimal(5);
-        cokePrice = new BigDecimal(1.50);
+        pizzaPrice = new BigDecimal("5");
+        cokePrice = new BigDecimal("1.50");
     }
 
     @Test
@@ -48,19 +47,6 @@ public class CheckoutTest {
         Bill bill = register.scan(cart);
         Receipt receipt = register.pay(bill, new Payment(bill.getAmountDue()));
         assertEquals(2, receipt.countItemsPurchased());
-    }
-
-    @Test
-    public void should_generateReceiptShowingItemsBought_when_checkingOut() {
-        Cart cart = new Cart();
-        cart.addItems(new Item("pizza", pizzaPrice));
-        cart.addItems(new Item("coke", cokePrice));
-
-        Register register = new Register();
-        Bill bill = register.scan(cart);
-        Receipt receipt = register.pay(bill, new Payment(bill.getAmountDue()));
-        assertTrue(receipt.getItems().stream().anyMatch(item -> isNamed(item, "pizza")));
-        assertTrue(receipt.getItems().stream().anyMatch(item -> isNamed(item, "coke")));
     }
 
     @Test
@@ -144,7 +130,7 @@ public class CheckoutTest {
         Register register = new Register();
         Bill bill = register.scan(cart);
 
-        BigDecimal overPayment = new BigDecimal(10.25);
+        BigDecimal overPayment = new BigDecimal("10.25");
         BigDecimal paymentAmount = bill.getAmountDue().add(overPayment);
         Payment payment = new Payment(paymentAmount);
 
@@ -152,7 +138,20 @@ public class CheckoutTest {
         assertEquals(0, overPayment.compareTo(receipt.getChangeProvided()));
     }
 
-    private boolean isNamed(Item item, String name) {
-        return item.getName().equals(name);
+    @Test
+    public void should_groupItemsOfSameTypeOnReceipt_when_checkingOut(){
+        Cart cart = new Cart();
+        cart.addItems(new Item("pizza", pizzaPrice));
+        cart.addItems(new Item("pizza", pizzaPrice));
+        cart.addItems(new Item("coke", cokePrice));
+
+        Register register = new Register();
+        Bill bill = register.scan(cart);
+
+        Payment payment = new Payment(bill.getAmountDue());
+        Receipt receipt = register.pay(bill, payment);
+
+        assertEquals(2, receipt.getItemCount("pizza"));
+        assertEquals(1, receipt.getItemCount("coke"));
     }
 }
